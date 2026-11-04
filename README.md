@@ -5,14 +5,20 @@ On-device energy and nutrient estimation from meal photographs with a small open
 
 This repository is the supplementary software of:
 
-> Nakagawa S, Yamamoto A. Development and Evaluation of an Offline Vision–Language Model System for Estimating
-> Nutrients from Meal Photographs on Personal Devices: The PLANS (Personal-device Local Assessment of Nutrients
-> System) Study. Submitted to *Journal of Medical Systems* (2026). <!-- update with DOI when published -->
+> Nakagawa S, Yamamoto A. Development and Evaluation of an On-Device Dietary Self-Monitoring System Using
+> Open-Weight Vision–Language Models: Model Selection and Evaluation on Three Public Datasets.
+> Submitted to *JMIR mHealth and uHealth* (2026). <!-- update with DOI when published -->
+> Data and per-image outputs: https://doi.org/10.5281/zenodo.23947978
 
 PLANS (Personal-device Local Assessment of Nutrients System) is the system described in the paper; this
-repository contains its iOS/iPadOS application, PLANS-iOS. This release (`v0.1.0-paper2`) is the version
-described in the paper, with which the acceptance test and the screenshots of the paper were made; its
-displayed name is "Local Nutrition". From v0.1.1 the displayed name is "PLANS", with no other change.
+repository contains its iOS/iPadOS application, PLANS-iOS. The release `v0.2.0-paper4` is the version
+referenced in the paper: its code is identical to `v0.1.0-paper2`, with which the acceptance test and the
+screenshots were made; only the licence and this documentation changed. The displayed name of the app is
+"Local Nutrition".
+
+An earlier manuscript describing this application (submitted to the *Journal of Medical Systems*, 2026) was
+withdrawn by the authors; the release `v0.1.0-paper2` that accompanied it remains available under the MIT License
+(Zenodo: https://doi.org/10.5281/zenodo.23309553).
 
 It is research software. It is not a medical device and its estimates must not be used for clinical decisions.
 
@@ -146,8 +152,13 @@ applications, provided the source is cited as above.
 
 ## Licence
 
-MIT License, © 2026 Shin-ichi Nakagawa (see `LICENSE`). The food composition data and the model files are not
-covered by this licence (see the end of `LICENSE`). Third-party components: see `THIRD_PARTY_NOTICES.txt`. Model weights: see the model card of each
+From `v0.2.0-paper4` onward, PLANS-iOS is licensed under the **PolyForm Noncommercial License 1.0.0**
+(© 2026 Shin-ichi Nakagawa; see `LICENSE`): it may be used, modified and shared for noncommercial purposes with
+attribution. Commercial use requires a separate licence from the author. The earlier release `v0.1.0-paper2`
+remains available under the MIT License.
+
+The food composition data and the model files are not covered by this licence (see the end of `LICENSE`).
+Third-party components: see `THIRD_PARTY_NOTICES.txt`. Model weights: see the model card of each
 `mlx-community/Qwen3-VL-*-Instruct-4bit` repository.
 
 ## History
