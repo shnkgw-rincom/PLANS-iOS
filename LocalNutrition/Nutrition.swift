@@ -167,7 +167,7 @@ enum NutritionError: LocalizedError {
         switch self {
         case .invalidResponse: L("AIの応答を栄養値として読み取れませんでした。生の応答を確認して、再解析してください。")
         case .incompleteResponse: L("AIの出力が完成する前に終了しました。写真と応答は保存されています。再解析してください。")
-        case .missingModel: L("このモデルは端末にありません。ファイルアプリからモデルフォルダを追加してください。")
+        case .missingModel: L("このモデルは端末にありません。ダウンロードするか、ファイルアプリからモデルフォルダを追加してください。")
         case .invalidImage: L("画像を読み込めませんでした。別の画像を選んでください。")
         case .invalidModelConfig: L("モデルの画像処理設定を読み取れませんでした。")
         }

@@ -34,6 +34,9 @@ final class MealViewModel: ObservableObject {
     @Published var installedModels: Set<VLMVariant> = []
     @Published var isInstallingModel = false
     @Published var modelInstallStatus = ""
+    // Fraction (0–1) of the model download in progress; nil when no download is running.
+    @Published var modelDownloadFraction: Double?
+    private var modelDownloadTask: Task<Void, Never>?
     @Published var batchExportURL: URL?
     @Published var batchProgress = ""
     @Published var batchIsRunning = false
@@ -510,5 +513,50 @@ final class MealViewModel: ObservableObject {
             }
             isInstallingModel = false
         }
+    }
+
+    /// Downloads the selected model from Hugging Face (fixed revision, SHA-256 checked) and installs it.
+    func downloadModel(_ variant: VLMVariant) {
+        guard !isInstallingModel && !isBusy, ModelManifest.forVariant(variant) != nil else { return }
+        isInstallingModel = true
+        modelDownloadFraction = 0
+        modelInstallStatus = LF("%@モデルをダウンロードしています…", variant.rawValue)
+        UIApplication.shared.isIdleTimerDisabled = true
+        modelDownloadTask = Task {
+            do {
+                let gate = ProgressGate()
+                try await ModelStore.download(variant) { done, total in
+                    let percent = total > 0 ? Int(Double(done) / Double(total) * 1000) : 0
+                    guard gate.changed(to: percent) else { return }
+                    Task { @MainActor in self.modelDownloadFraction = Double(percent) / 1000 }
+                }
+                refreshInstalledModels()
+                modelInstallStatus = LF("%@モデルをダウンロードしました", variant.rawValue)
+            } catch is CancellationError {
+                modelInstallStatus = L("ダウンロードを中止しました。もう一度押すと続きから再開します。")
+            } catch let urlError as URLError where urlError.code == .cancelled {
+                modelInstallStatus = L("ダウンロードを中止しました。もう一度押すと続きから再開します。")
+            } catch {
+                modelInstallStatus = ""
+                self.error = LF("モデルをダウンロードできませんでした: %@", error.localizedDescription)
+            }
+            modelDownloadFraction = nil
+            isInstallingModel = false
+            modelDownloadTask = nil
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+    func cancelModelDownload() { modelDownloadTask?.cancel() }
+}
+
+/// Passes a progress value on only when it differs from the previous one (called from the download thread).
+private final class ProgressGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var last = -1
+    func changed(to value: Int) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard value != last else { return false }
+        last = value
+        return true
     }
 }

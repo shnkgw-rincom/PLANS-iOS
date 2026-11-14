@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Prepare a Qwen3-VL model folder for transfer to the device (Finder > device > Files > Local Nutrition).
+# Prepare a Qwen3-VL model folder for transfer to the device (Finder > device > Files > PLANS).
 # The weights are not part of this repository. Download them once on the Mac, e.g.
 #   huggingface-cli download mlx-community/Qwen3-VL-4B-Instruct-4bit
 # then run:  ./prepare-models.sh 4B   [destination-directory]
@@ -40,4 +40,4 @@ print "mlx-community/${name} revision ${revision}" > "$dest_root/${name}.revisio
 print "ready   : $destination"
 print "revision: $revision"
 print "sha256  : $dest_root/${name}.sha256.txt"
-print "Transfer the folder with Finder (device > Files > Local Nutrition), then tap 'Re-check installed models'."
+print "Transfer the folder with Finder (device > Files > PLANS), then tap 'Re-check installed models'."

@@ -1,4 +1,4 @@
-Third-party software used by Local Nutrition (resolved versions in Package.resolved)
+Third-party software used by PLANS (resolved versions in Package.resolved)
 
 - mlx-swift 0.31.6 (ml-explore) — MIT License, reproduced below
 - mlx-swift-lm 604fae7 (ml-explore) — MIT License (same text as below)
@@ -7,8 +7,9 @@ Third-party software used by Local Nutrition (resolved versions in Package.resol
   swift-asn1, swift-atomics, swift-system, swift-syntax, swift-argument-parser, eventsource, yyjson
   — transitive dependencies; see each package's LICENSE file
 
-Model weights (not distributed here): Qwen3-VL Instruct, 4-bit MLX conversions by mlx-community;
-see the model cards for their licence.
+Model weights (not part of the app; downloaded once from Hugging Face): Qwen3-VL-4B-Instruct
+(Qwen team, Alibaba Cloud), 4-bit MLX conversion by mlx-community — Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0); see the model card for details.
 
 ----------------------------------------------------------------------
 MIT License

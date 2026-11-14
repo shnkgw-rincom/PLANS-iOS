@@ -13,8 +13,8 @@ This repository is the supplementary software of:
 PLANS (Personal-device Local Assessment of Nutrients System) is the system described in the paper; this
 repository contains its iOS/iPadOS application, PLANS-iOS. The release `v0.2.0-paper4` is the version
 referenced in the paper: its code is identical to `v0.1.0-paper2`, with which the acceptance test and the
-screenshots were made; only the licence and this documentation changed. The displayed name of the app is
-"Local Nutrition".
+screenshots were made; only the licence and this documentation changed. In those two releases the app was
+displayed as "Local Nutrition"; from later versions it is displayed as "PLANS".
 
 An earlier manuscript describing this application (submitted to the *Journal of Medical Systems*, 2026) was
 withdrawn by the authors; the release `v0.1.0-paper2` that accompanied it remains available under the MIT License
@@ -55,7 +55,7 @@ parameters, same pixel limits and the same library versions:
   defect and must not be used)
 - swift-transformers 1.3.0, swift-jinja 2.3.1
 
-For batch analysis, put image folders in `Documents/images/<set>/` (Files › On My iPad / On My iPhone › Local Nutrition ›
+For batch analysis, put image folders in `Documents/images/<set>/` (Files › On My iPad / On My iPhone › PLANS ›
 images); they are listed in the app and can be analysed in full or the first N images in file-name order.
 Folders elsewhere (e.g. iCloud Drive) can be chosen with the folder picker; their files must be downloaded to
 the device first. Batch analysis always uses the *none* condition, because one
@@ -77,16 +77,23 @@ typed weight cannot belong to several photographs.
 
 ## Models
 
-The weights are not included. Download them on the Mac and prepare a folder for the device:
+The weights are not included in the app. On first use, the app downloads the 4B model from Hugging Face
+(`mlx-community/Qwen3-VL-4B-Instruct-4bit`, revision `2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b`, about 3.1 GB)
+and checks the SHA-256 of every file against the values in `ModelManifest` (`LocalNutrition/VLMService.swift`)
+before installing it. An interrupted download continues with the files not yet verified. The model folder is
+excluded from device backups. After the download, analysis runs without a network connection.
+
+The app offers the 4B model only. The 4B model can also be added manually (for example without Internet access
+on the device). Download it on the Mac and prepare a folder for the device:
 
 ```sh
 huggingface-cli download mlx-community/Qwen3-VL-4B-Instruct-4bit
-./prepare-models.sh 4B            # also 2B or 8B
+./prepare-models.sh 4B
 ```
 
 `prepare-models.sh` copies the cached snapshot to `../ModelTransfer/Qwen3-VL-4B-Instruct-4bit/` and writes
 the snapshot revision (`*.revision.txt`) and the SHA-256 of the weight files (`*.sha256.txt`). Copy the folder to
-the device with Finder (device › Files › Local Nutrition) and tap *追加済みモデルを再確認* (re-check installed
+the device with Finder (device › Files › PLANS) and tap *追加済みモデルを再確認* (re-check installed
 models). The app records the SHA-256 of the weights it actually used with every analysis.
 
 The paper used `mlx-community/Qwen3-VL-4B-Instruct-4bit`, revision `2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b`

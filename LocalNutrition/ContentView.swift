@@ -14,6 +14,9 @@ struct ContentView: View {
     @State private var importTarget: ImportTarget = .image
     @State private var showImporter = false
     @State private var showHistory = false
+    @State private var showAbout = false
+    // Shown once at first launch; the version suffix lets a changed text be shown again.
+    @AppStorage("disclaimerAccepted_v1") private var disclaimerAccepted = false
     @State private var showFoodSearch = false
     @State private var showCamera = false
     @State private var search = ""
@@ -56,10 +59,11 @@ struct ContentView: View {
                     DisclosureGroup(L("食品成分表から計算する")) { calculator.padding(.top, 12) }
                     Text(L("写真からの値は概算です。食材の重量や油・調味料は写真だけでは確定できません。"))
                         .font(.footnote).foregroundStyle(.secondary)
+                    Button(L("ご利用にあたって・ライセンス")) { showAbout = true }.font(.footnote)
                 }.padding(sizeClass == .compact ? 16 : 28).frame(maxWidth: 1150)
             }
             .frame(maxWidth: .infinity).background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Local Nutrition").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("PLANS").navigationBarTitleDisplayMode(.inline)
             // Dates and numbers follow the language chosen with the switch.
             .environment(\.locale, Locale(identifier: isJapaneseUI ? "ja_JP" : "en_US"))
             .toolbar {
@@ -70,9 +74,14 @@ struct ContentView: View {
                         Text(verbatim: isJapaneseUI ? "English" : "日本語")
                     }
                     Button { showHistory = true } label: { Label(L("記録"), systemImage: "clock") }
+                    Button { showAbout = true } label: { Label(L("このアプリについて"), systemImage: "info.circle") }
                 }
             }
             .sheet(isPresented: $showHistory) { history }
+            .sheet(isPresented: $showAbout) { AboutView() }
+            .sheet(isPresented: Binding(get: { !disclaimerAccepted }, set: { _ in })) {
+                DisclaimerSheet { disclaimerAccepted = true }.interactiveDismissDisabled()
+            }
             .sheet(isPresented: $showFoodSearch) { foodPicker }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraPicker(onPhoto: { data in model.capture(data: data); showCamera = false },
@@ -128,7 +137,7 @@ struct ContentView: View {
                     }
                     let access = await AVCaptureDevice.requestAccess(for: .video)
                     if access { showCamera = true }
-                    else { model.error = "設定アプリでLocal Nutritionのカメラへのアクセスを許可してください。" }
+                    else { model.error = "設定アプリでPLANSのカメラへのアクセスを許可してください。" }
                 }
             } label: {
                 Label(L(model.image == nil ? "食事を撮影して記録" : "次の食事を撮影"), systemImage: "camera.fill")
@@ -161,14 +170,26 @@ struct ContentView: View {
     private var analysisPanel: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text(L("2  端末内で栄養を推定")).font(.title3.bold())
-            Picker(L("解析モデル"), selection: $model.selectedVariant) {
-                ForEach(VLMVariant.allCases) { variant in
-                    Text(variant.rawValue).tag(variant)
-                }
-            }.pickerStyle(.segmented).disabled(model.isBusy || model.isInstallingModel)
+            // The public version uses the 4B model only (the model evaluated in the paper); the 2B and 8B
+            // variants remain in the code for records made with earlier versions.
             if model.installedModels.contains(model.selectedVariant) {
                 Label(LF("Qwen3-VL %@ · 端末内で利用可能", model.selectedVariant.rawValue), systemImage: "checkmark.circle.fill")
                     .font(.caption).foregroundStyle(green)
+            }
+            if AppInfo.hasLowMemory {
+                Label(L(AppInfo.lowMemoryNote), systemImage: "exclamationmark.triangle")
+                    .font(.caption).foregroundStyle(.orange)
+            }
+            if !model.installedModels.contains(model.selectedVariant),
+               let manifest = ModelManifest.forVariant(model.selectedVariant) {
+                Button { model.downloadModel(model.selectedVariant) } label: {
+                    Label(LF("%@モデルをダウンロード（約%@）", model.selectedVariant.rawValue,
+                             ByteCountFormatter.string(fromByteCount: manifest.totalBytes, countStyle: .file)),
+                          systemImage: "arrow.down.circle")
+                }
+                .buttonStyle(.borderedProminent).disabled(model.isBusy || model.isInstallingModel)
+                Text(L("初回のみ必要です。Hugging Face から論文と同じ版を取得し、SHA-256 で照合してから使います。Wi-Fi での実行を勧めます。解析そのものは通信なしで端末内で行います。"))
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if !model.installedModels.contains(model.selectedVariant) {
                 Button { presentImporter(.modelFolder) } label: { Label(LF("%@モデルのフォルダを追加", model.selectedVariant.rawValue), systemImage: "folder.badge.plus") }
@@ -178,12 +199,15 @@ struct ContentView: View {
             }
             Button(L("追加済みモデルを再確認")) { model.refreshInstalledModels() }
                 .font(.caption).disabled(model.isBusy || model.isInstallingModel)
-            if model.isInstallingModel { ProgressView(L(model.modelInstallStatus)) }
+            if let fraction = model.modelDownloadFraction {
+                ProgressView(value: fraction) {
+                    Text(L(model.modelInstallStatus))
+                } currentValueLabel: {
+                    Text(String(format: "%.1f%%", fraction * 100))
+                }
+                Button(L("ダウンロードを中止"), role: .cancel) { model.cancelModelDownload() }.font(.caption)
+            } else if model.isInstallingModel { ProgressView(L(model.modelInstallStatus)) }
             else if !model.modelInstallStatus.isEmpty { Text(L(model.modelInstallStatus)).font(.caption).foregroundStyle(green) }
-            if model.selectedVariant == .eightB {
-                Text(L("8Bは約5.4GBのモデルです。端末の空き容量とメモリにより解析できない場合があります。"))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
             Picker(L("解析モード"), selection: $model.analysisMode) {
                 ForEach(AnalysisMode.allCases) { mode in Text(mode.title).tag(mode) }
             }.pickerStyle(.segmented).disabled(model.isBusy)
@@ -274,7 +298,7 @@ struct ContentView: View {
             Text(L("3  フォルダの画像を一括解析")).font(.title3.bold())
             VStack(alignment: .leading, spacing: 10) {
                 Text(L("端末内の画像セット")).font(.headline)
-                Text(L("ファイルアプリの「このiPad内（iPhoneでは「このiPhone内」）› Local Nutrition › images」に置いたフォルダが一覧に出ます。数枚だけ試すときは、画像をコピーした新しいフォルダを images の中に作ってください。"))
+                Text(L("ファイルアプリの「このiPad内（iPhoneでは「このiPhone内」）› PLANS › images」に置いたフォルダが一覧に出ます。数枚だけ試すときは、画像をコピーした新しいフォルダを images の中に作ってください。"))
                     .font(.caption).foregroundStyle(.secondary)
                 if model.imageSets.isEmpty {
                     Text(L("images フォルダに画像セット（サブフォルダ）がありません。")).font(.subheadline).foregroundStyle(.secondary)
@@ -415,7 +439,7 @@ struct ContentView: View {
                         Label(L("解析用データを書き出す"), systemImage: "square.and.arrow.up.on.square")
                     }
                     if let folder = researchExportURL {
-                        Text(L("「ファイル」アプリ → このiPhone / iPad内 → Local Nutrition → ResearchExport に、番号付き写真、results.csv、records.jsonを保存しました。"))
+                        Text(L("「ファイル」アプリ → このiPhone / iPad内 → PLANS → ResearchExport に、番号付き写真、results.csv、records.jsonを保存しました。"))
                             .font(.caption).foregroundStyle(.secondary)
                         ShareLink(item: folder.appendingPathComponent("results.csv")) { Label(L("結果CSVを共有"), systemImage: "tablecells") }
                         ShareLink(item: folder.appendingPathComponent("records.json")) { Label(L("詳細JSONを共有"), systemImage: "curlybraces") }
@@ -543,5 +567,119 @@ struct CameraPicker: UIViewControllerRepresentable {
             parent.dismiss()
         }
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
+    }
+}
+
+
+// MARK: - About and first-launch notice
+
+enum AppInfo {
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
+    /// About 7 GiB: devices sold with 8 GB report a little less than 8 GiB.
+    static var hasLowMemory: Bool { ProcessInfo.processInfo.physicalMemory < 7 * 1024 * 1024 * 1024 }
+    static let disclaimer = "本アプリは栄養学研究のために開発された研究用ソフトウェアです。表示される栄養値は写真からの推定値で、推定方法は研究の進展に合わせて改良を続けています。数値を利用・参考にする場合はご自身の責任でお願いします。開発者は表示される数値について責任を負いません。診断・治療など医療上の判断には使用しないでください。"
+    static let privacy = "写真の解析はすべてこの端末の中で行います。写真や結果を自動的に外部へ送信することはありません。通信するのは、初回にモデルをダウンロードするときだけです。"
+    static let license = "PLANS-iOS は非商用の利用に限り無償で使えます（PolyForm Noncommercial License 1.0.0）。商用利用には別途許諾が必要です（sn@ngi-lab.jp）。Copyright (c) 2026 Shin-ichi Nakagawa"
+    static let foodData = "食品成分表から計算する機能の数値は「日本食品標準成分表（八訂）増補2023年」（文部科学省）から引用しています。"
+    /// English text of a Japanese key, whatever language is selected.
+    static func english(_ japanese: String) -> String { englishText[japanese] ?? japanese }
+    static let lowMemoryNote = "この端末はメモリが少ないため、解析できない可能性があります（目安：メモリ8GB以上の端末）。"
+    // Same text as THIRD_PARTY_NOTICES.txt in the repository.
+    static let thirdPartyNotices = #"""
+Third-party software used by PLANS (resolved versions in Package.resolved)
+
+- mlx-swift 0.31.6 (ml-explore) — MIT License, reproduced below
+- mlx-swift-lm 604fae7 (ml-explore) — MIT License (same text as below)
+- swift-transformers 1.3.0 (Hugging Face) — see the package's LICENSE file
+- swift-jinja, swift-huggingface, swift-collections, swift-numerics, swift-crypto, swift-nio,
+  swift-asn1, swift-atomics, swift-system, swift-syntax, swift-argument-parser, eventsource, yyjson
+  — transitive dependencies; see each package's LICENSE file
+
+Model weights (not part of the app; downloaded once from Hugging Face): Qwen3-VL-4B-Instruct
+(Qwen team, Alibaba Cloud), 4-bit MLX conversion by mlx-community — Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0); see the model card for details.
+
+----------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2024 ml-explore
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""#
+}
+
+struct DisclaimerSheet: View {
+    let accept: () -> Void
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Image(systemName: "leaf.circle.fill").font(.system(size: 44))
+                    .foregroundStyle(Color(red: 0.12, green: 0.38, blue: 0.30))
+                Text(verbatim: "ご利用にあたって / Before you use this app").font(.title2.bold())
+                // Shown in both languages regardless of the language setting.
+                Text(verbatim: AppInfo.disclaimer)
+                Text(verbatim: AppInfo.privacy).foregroundStyle(.secondary)
+                Divider()
+                Text(verbatim: AppInfo.english(AppInfo.disclaimer))
+                Text(verbatim: AppInfo.english(AppInfo.privacy)).foregroundStyle(.secondary)
+                Button { accept() } label: {
+                    Text(verbatim: "同意して始める / Agree and start").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large).padding(.top, 8)
+            }.padding(28)
+        }
+    }
+}
+
+struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            List {
+                Section(L("ご利用にあたって")) {
+                    Text(verbatim: AppInfo.disclaimer)
+                    Text(verbatim: AppInfo.privacy)
+                    Text(verbatim: AppInfo.english(AppInfo.disclaimer))
+                    Text(verbatim: AppInfo.english(AppInfo.privacy))
+                }
+                Section(L("このアプリ")) {
+                    LabeledContent(L("バージョン"), value: AppInfo.version)
+                    LabeledContent(L("解析モデル"), value: "Qwen3-VL-4B-Instruct (4-bit, MLX)")
+                    Link("GitHub: shnkgw-rincom/PLANS-iOS", destination: URL(string: "https://github.com/shnkgw-rincom/PLANS-iOS")!)
+                    Link(L("ソフトウェア（Zenodo）"), destination: URL(string: "https://doi.org/10.5281/zenodo.23950696")!)
+                    Link(L("評価データ（Zenodo）"), destination: URL(string: "https://doi.org/10.5281/zenodo.23947978")!)
+                }
+                Section(L("ライセンス")) {
+                    Text(L(AppInfo.license))
+                    Text(L(AppInfo.foodData))
+                    Text(verbatim: AppInfo.thirdPartyNotices).font(.caption.monospaced())
+                }
+            }
+            .navigationTitle(L("このアプリについて")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(L("閉じる")) { dismiss() } }
+            }
+        }
     }
 }

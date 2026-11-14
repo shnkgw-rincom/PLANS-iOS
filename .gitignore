@@ -13,3 +13,6 @@ build/
 # Python
 __pycache__/
 acceptance_result.csv
+
+# Model folders kept next to the project for local testing
+Models/

@@ -50,7 +50,7 @@ let englishText: [String: String] = [
     "食事全体が写るように撮影してください": "Take the photo so that the whole meal is visible",
     "写真番号 #%@": "Photo #%@",
     "この端末ではカメラを使用できません。": "The camera is not available on this device.",
-    "設定アプリでLocal Nutritionのカメラへのアクセスを許可してください。": "Allow camera access for Local Nutrition in the Settings app.",
+    "設定アプリでPLANSのカメラへのアクセスを許可してください。": "Allow camera access for PLANS in the Settings app.",
     "食事を撮影して記録": "Photograph and record a meal",
     "次の食事を撮影": "Photograph the next meal",
     "撮影した写真と日時は自動保存され、栄養を解析します。": "The photo and its date are saved automatically, then analysed.",
@@ -112,8 +112,8 @@ let englishText: [String: String] = [
     // 3 Batch
     "3  フォルダの画像を一括解析": "3  Batch analysis of a folder",
     "端末内の画像セット": "Image sets on this device",
-    "ファイルアプリの「このiPad内（iPhoneでは「このiPhone内」）› Local Nutrition › images」に置いたフォルダが一覧に出ます。数枚だけ試すときは、画像をコピーした新しいフォルダを images の中に作ってください。":
-        "Folders placed in Files › On My iPad (On My iPhone) › Local Nutrition › images are listed here. To try a few images, make a new folder inside images and copy them into it.",
+    "ファイルアプリの「このiPad内（iPhoneでは「このiPhone内」）› PLANS › images」に置いたフォルダが一覧に出ます。数枚だけ試すときは、画像をコピーした新しいフォルダを images の中に作ってください。":
+        "Folders placed in Files › On My iPad (On My iPhone) › PLANS › images are listed here. To try a few images, make a new folder inside images and copy them into it.",
     "images フォルダに画像セット（サブフォルダ）がありません。": "There are no image sets (subfolders) in the images folder.",
     "画像セット": "Image set",
     "枚数: 全部": "Images: all",
@@ -162,8 +162,8 @@ let englishText: [String: String] = [
 
     // History
     "解析用データを書き出す": "Export data for analysis",
-    "「ファイル」アプリ → このiPhone / iPad内 → Local Nutrition → ResearchExport に、番号付き写真、results.csv、records.jsonを保存しました。":
-        "Numbered photos, results.csv and records.json were saved to Files › On My iPhone / iPad › Local Nutrition › ResearchExport.",
+    "「ファイル」アプリ → このiPhone / iPad内 → PLANS → ResearchExport に、番号付き写真、results.csv、records.jsonを保存しました。":
+        "Numbered photos, results.csv and records.json were saved to Files › On My iPhone / iPad › PLANS › ResearchExport.",
     "結果CSVを共有": "Share results CSV",
     "詳細JSONを共有": "Share detailed JSON",
     "解析ログJSONLを共有": "Share analysis log (JSONL)",
@@ -193,6 +193,32 @@ let englishText: [String: String] = [
     "食事の記録を更新しました": "Meal record updated",
     "%@モデルをコピーしています…": "Copying the %@ model…",
     "%@モデルを追加しました": "The %@ model was added",
+    "本アプリは栄養学研究のために開発された研究用ソフトウェアです。表示される栄養値は写真からの推定値で、推定方法は研究の進展に合わせて改良を続けています。数値を利用・参考にする場合はご自身の責任でお願いします。開発者は表示される数値について責任を負いません。診断・治療など医療上の判断には使用しないでください。":
+        "This app is research software developed for nutrition research. The nutrient values shown are estimates from photographs, and the estimation method continues to be improved as the research progresses. If you use or refer to the values, you do so at your own responsibility. The developer accepts no responsibility for the values shown. Do not use them for diagnosis, treatment or other medical decisions.",
+    "写真の解析はすべてこの端末の中で行います。写真や結果を自動的に外部へ送信することはありません。通信するのは、初回にモデルをダウンロードするときだけです。":
+        "All photo analysis runs on this device. Photos and results are never sent anywhere automatically. The only network access is the one-time model download.",
+    "PLANS-iOS は非商用の利用に限り無償で使えます（PolyForm Noncommercial License 1.0.0）。商用利用には別途許諾が必要です（sn@ngi-lab.jp）。Copyright (c) 2026 Shin-ichi Nakagawa":
+        "PLANS-iOS is free for noncommercial use under the PolyForm Noncommercial License 1.0.0. Commercial use requires a separate licence (sn@ngi-lab.jp). Copyright (c) 2026 Shin-ichi Nakagawa",
+    "食品成分表から計算する機能の数値は「日本食品標準成分表（八訂）増補2023年」（文部科学省）から引用しています。":
+        "The values used by the food composition calculator are taken from the Standard Tables of Food Composition in Japan 2020 (Eighth Revised Edition), Supplement 2023 (MEXT).",
+    "この端末はメモリが少ないため、解析できない可能性があります（目安：メモリ8GB以上の端末）。":
+        "This device has little memory, so analysis may not work (devices with 8 GB of memory or more are recommended).",
+    "このアプリについて": "About this app",
+    "ご利用にあたって": "Before you use this app",
+    "ご利用にあたって・ライセンス": "Notes on use and licences",
+    "同意して始める": "Agree and start",
+    "このアプリ": "This app",
+    "バージョン": "Version",
+    "ソフトウェア（Zenodo）": "Software (Zenodo)",
+    "評価データ（Zenodo）": "Evaluation data (Zenodo)",
+    "ライセンス": "Licences",
+    "%@モデルをダウンロード（約%@）": "Download the %@ model (about %@)",
+    "初回のみ必要です。Hugging Face から論文と同じ版を取得し、SHA-256 で照合してから使います。Wi-Fi での実行を勧めます。解析そのものは通信なしで端末内で行います。":
+        "Needed only once. The same version as in the paper is fetched from Hugging Face and checked with SHA-256 before use. Wi-Fi is recommended. The analysis itself runs on the device without a network connection.",
+    "%@モデルをダウンロードしています…": "Downloading the %@ model…",
+    "%@モデルをダウンロードしました": "The %@ model was downloaded",
+    "ダウンロードを中止": "Stop download",
+    "ダウンロードを中止しました。もう一度押すと続きから再開します。": "The download was stopped. Tap the button again to continue where it left off.",
     "未解析": "Not analysed",
     "解析中": "Analysing",
     "解析済み": "Analysed",
@@ -207,12 +233,16 @@ let englishText: [String: String] = [
     "記録の更新に失敗しました: %@": "The record could not be updated: %@",
     "保存できませんでした: %@": "Could not be saved: %@",
     "モデルを追加できませんでした: %@": "The model could not be added: %@",
+    "モデルをダウンロードできませんでした: %@": "The model could not be downloaded: %@",
+    "端末の空き容量が足りません（約%@必要です）。": "Not enough free storage on the device (about %@ needed).",
+    "ダウンロードしたファイルが照合値と一致しません（%@）。もう一度お試しください。": "A downloaded file did not match its checksum (%@). Please try again.",
+    "サーバーからファイルを取得できませんでした（HTTP %@）。": "The file could not be fetched from the server (HTTP %@).",
     "AIの応答を栄養値として読み取れませんでした。生の応答を確認して、再解析してください。":
         "The model response could not be read as nutrient values. Check the raw response and analyse again.",
     "AIの出力が完成する前に終了しました。写真と応答は保存されています。再解析してください。":
         "The model output ended before it was complete. The photo and response are saved. Please analyse again.",
-    "このモデルは端末にありません。ファイルアプリからモデルフォルダを追加してください。":
-        "This model is not on the device. Add the model folder with the Files app.",
+    "このモデルは端末にありません。ダウンロードするか、ファイルアプリからモデルフォルダを追加してください。":
+        "This model is not on the device. Download it, or add the model folder with the Files app.",
     "画像を読み込めませんでした。別の画像を選んでください。": "The image could not be read. Please choose another image.",
     "モデルの画像処理設定を読み取れませんでした。": "The image settings of the model could not be read.",
 ]
