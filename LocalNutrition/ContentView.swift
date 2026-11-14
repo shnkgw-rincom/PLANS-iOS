@@ -211,6 +211,10 @@ struct ContentView: View {
             Picker(L("解析モード"), selection: $model.analysisMode) {
                 ForEach(AnalysisMode.allCases) { mode in Text(mode.title).tag(mode) }
             }.pickerStyle(.segmented).disabled(model.isBusy)
+            if model.analysisMode == .consumer {
+                Label(L("通常モードは論文で精度を評価していない設定です。数値は参考程度にご覧ください。"), systemImage: "info.circle")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if model.analysisMode == .research {
                 Text(L("論文の研究プロトコル（L0）で解析します。重さが空欄なら none 条件、入力すると W 条件（重量の一文を付加）です。"))
                     .font(.caption).foregroundStyle(.secondary)

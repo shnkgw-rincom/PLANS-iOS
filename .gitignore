@@ -16,3 +16,6 @@ acceptance_result.csv
 
 # Model folders kept next to the project for local testing
 Models/
+
+# App Store screenshots (kept locally)
+docs/appstore/screenshots/

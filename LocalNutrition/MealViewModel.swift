@@ -22,7 +22,7 @@ final class MealViewModel: ObservableObject {
     // Research protocol only: weight of the food itself (container excluded), typed by the user.
     // Empty = none condition; a valid number = W condition.
     @Published var declaredWeightText = ""
-    @Published var analysisMode: AnalysisMode = .consumer {
+    @Published var analysisMode: AnalysisMode = .research {
         didSet { UserDefaults.standard.set(analysisMode.rawValue, forKey: "analysisMode") }
     }
     @Published var foods: [Food] = []
@@ -59,7 +59,9 @@ final class MealViewModel: ObservableObject {
     private(set) var lastPrompt = ""
 
     init() {
-        analysisMode = AnalysisMode(rawValue: UserDefaults.standard.string(forKey: "analysisMode") ?? "") ?? .consumer
+        // Every launch starts in the research protocol (the setting evaluated in the paper);
+        // the consumer mode can still be chosen for the session.
+        analysisMode = .research
         do {
             let loaded = try RecordStorage.load()
             let needsMigration = loaded.contains { $0.sequenceNumber == nil || $0.analyses == nil }

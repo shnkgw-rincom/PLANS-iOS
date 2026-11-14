@@ -204,6 +204,8 @@ let englishText: [String: String] = [
     "この端末はメモリが少ないため、解析できない可能性があります（目安：メモリ8GB以上の端末）。":
         "This device has little memory, so analysis may not work (devices with 8 GB of memory or more are recommended).",
     "このアプリについて": "About this app",
+    "通常モードは論文で精度を評価していない設定です。数値は参考程度にご覧ください。":
+        "The consumer mode has not been evaluated for accuracy in the paper. Treat its values as a rough guide.",
     "ご利用にあたって": "Before you use this app",
     "ご利用にあたって・ライセンス": "Notes on use and licences",
     "同意して始める": "Agree and start",
